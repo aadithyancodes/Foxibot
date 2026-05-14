@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FoxiBot | Foximize AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'chatbot/css/style.css' %}">
+</head>
+<body>
+
+    <main class="page-wrapper">
+        <section class="hero-section">
+            <div class="hero-content">
+                <p class="badge">Foximize Technologies</p>
+                <h1>FoxiBot AI Assistant</h1>
+                
+
+                <div class="flow-box">
+                    <span>User</span>
+                    <span>→</span>
+                    <span>Django Backend</span>
+                    <span>→</span>
+                    <span>Gemini API</span>
+                    <span>→</span>
+                    <span>Response</span>
+                </div>
+            </div>
+
+            <div class="chat-card">
+                <div class="chat-header">
+                    <div>
+                        <h2>FoxiBot</h2>
+                        <p>Online assistant for Foximize</p>
+                    </div>
+                    <span class="status-dot"></span>
+                </div>
+
+                <div id="chatBox" class="chat-box">
+                    <div class="message bot-message">
+                        Hello! I am FoxiBot, the AI assistant for Foximize Technologies. How can I help you today?
+                    </div>
+                </div>
+
+                <form id="chatForm" class="chat-form">
+                    {% csrf_token %}
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Type your message..." 
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'chatbot/js/chat.js' %}"></script>
+</body>
+</html>
