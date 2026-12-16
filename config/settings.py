@@ -17,7 +17,7 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-dev-secret-key")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = ["foxibot.vercel.app", ".vercel.app", "127.0.0.1", "localhost"]
 
 
 # Application definition
