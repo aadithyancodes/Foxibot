@@ -142,16 +142,22 @@ def chat_api(request):
                 request.session["chat_history"] = chat_history[-12:]
                 request.session.save()
 
+
+                
                 lead_data = extract_lead_from_reply(full_reply)
 
                 if lead_data:
-                    Lead.objects.get_or_create(
+                    try:
+                        Lead.objects.get_or_create(
                         email=lead_data["email"],
                         defaults={
                             "name": lead_data["name"],
                             "phone": lead_data["phone"],
                         },
                     )
+                    logger.info("FoxiBot lead saved successfully.")
+                    except Exception:
+                            logger.exception("FoxiBot lead saving failed")
 
                 yield send_event("done", {"success": True})
 
