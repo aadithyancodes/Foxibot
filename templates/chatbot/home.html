@@ -6,57 +6,164 @@
     <title>FoxiBot | Foximize AI Assistant</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="{% static 'chatbot/css/style.css' %}">
 </head>
 <body>
 
+    <!-- Minimalist Top Bar (Feather-style) -->
+    <header class="top-nav">
+        <div class="brand-mark">
+            <span class="script-icon" aria-hidden="true">f</span>
+            <span class="brand-name">Foximize</span>
+        </div>
+
+        <div class="nav-center-note">
+            <span class="nav-topic">FoxiBot</span>
+            <span class="nav-divider">|</span>
+            <span class="nav-subtitle">A self-contained <span class="inline-tag">AI</span> workspace built for your questions.</span>
+        </div>
+
+        <div class="nav-right-stamp">
+            <span class="mini-paper-badge">v1 • Groq</span>
+        </div>
+    </header>
+
     <main class="page-wrapper">
         <section class="hero-section">
+            <!-- Left Column: Stationery / Editorial Paper Elements -->
             <div class="hero-content">
-                <p class="badge">Foximize Technologies</p>
-                <h1>FoxiBot AI Assistant</h1>
-                
+                <div class="tag-cluster">
+                    <p class="badge">Foximize Technologies</p>
+                    <span class="tilted-sticker">Ask Anything</span>
+                </div>
 
-                <div class="flow-box">
-                    <span>User</span>
-                    <span>→</span>
-                    <span>Django Backend</span>
-                    <span>→</span>
-                    <span>Groq API</span>
-                    <span>→</span>
-                    <span>Response</span>
+                <h1>FoxiBot AI<br>Assistant</h1>
+
+                <p class="hero-text">
+                    A calm, paper-clean conversational workspace powered by Django and the Groq API. Type a prompt on the sheet to get fast, structured answers.
+                </p>
+
+                <!-- Flow Pipeline styled like Feather Postage & Paper Cards -->
+                <div class="pipeline-block">
+                    <div class="section-label">* REQUEST PIPELINE</div>
+                    <div class="flow-box">
+                        <span class="flow-pill flow-user">User</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-pill flow-django">Django Backend</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-pill flow-groq">Groq API</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-pill flow-response">Response</span>
+                    </div>
+                </div>
+
+                <!-- Sticky Note Accent (inspired by Screenshot 3) -->
+                <div class="sticky-note-row">
+                    <div class="blue-postit">
+                        <span class="checkbox-square">✓</span>
+                        <span>Tip: Ask FoxiBot about Foximize products, workflows, or technical concepts.</span>
+                    </div>
+                    <div class="yellow-memo">
+                        <span>FoxiBot.V1</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="chat-card">
-                <div class="chat-header">
-                    <div>
-                        <h2>FoxiBot</h2>
-                        <p>Online assistant for Foximize</p>
-                    </div>
-                    <span class="status-dot"></span>
+            <!-- Right Column: Manila Folder Tabs + Ring-Binder Notebook Chat Sheet -->
+            <div class="notebook-wrapper">
+                <!-- Folder Tabs (inspired by Screenshot 4) -->
+                <div class="folder-tabs" aria-hidden="true">
+                    <div class="folder-tab active">Live Chat</div>
+                    <div class="folder-tab">Django View</div>
+                    <div class="folder-tab">Groq LLM</div>
                 </div>
 
-                <div id="chatBox" class="chat-box">
-                    <div class="message bot-message">
-                        Hello! I am FoxiBot, the AI assistant for Foximize Technologies. How can I help you today?
+                <div class="chat-card">
+                    <!-- Punched Binder Holes along left margin (inspired by Screenshots 1 & 3) -->
+                    <div class="binder-holes" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="chat-sheet-inner">
+                        <div class="chat-header">
+                            <div>
+                                <div class="sheet-eyebrow">* ACTIVE SESSION</div>
+                                <h2>FoxiBot</h2>
+                                <p>Online assistant for Foximize</p>
+                            </div>
+                            <div class="header-right">
+                                <span class="status-stamp">
+                                    <span class="status-dot"></span>
+                                    ONLINE
+                                </span>
+                                <span class="corner-f" aria-hidden="true">f</span>
+                            </div>
+                        </div>
+
+                        <div id="chatBox" class="chat-box">
+                            <div class="message bot-message">
+                                Hello! I am FoxiBot, the AI assistant for Foximize Technologies. How can I help you today?
+                            </div>
+                        </div>
+
+                        <form id="chatForm" class="chat-form">
+                            {% csrf_token %}
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                placeholder="Write your message on the sheet..." 
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit">Send</button>
+                        </form>
                     </div>
                 </div>
-
-                <form id="chatForm" class="chat-form">
-                    {% csrf_token %}
-                    <input 
-                        type="text" 
-                        id="messageInput" 
-                        placeholder="Type your message..." 
-                        autocomplete="off"
-                        required
-                    >
-                    <button type="submit">Send</button>
-                </form>
             </div>
         </section>
     </main>
+
+    <!-- Feather-style Minimal Footer with Large Watermark -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <span class="footer-label">Platform</span>
+                <div class="footer-links">
+                    <span>Foximize AI</span>
+                    <span>Django + Groq</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <span class="footer-label">Assistant</span>
+                <div class="footer-links">
+                    <span>FoxiBot Workspace</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <span class="footer-label">Status</span>
+                <div class="footer-links">
+                    <span>System Ready</span>
+                </div>
+            </div>
+            <div class="footer-col footer-stamp-col">
+                <span class="footer-label">© 2026 Foximize Technologies</span>
+                <div class="ink-stamp">
+                    <span class="stamp-ver">V1</span>
+                    <span class="stamp-f">f</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-watermark" aria-hidden="true">foxibot</div>
+    </footer>
 
     <script src="{% static 'chatbot/js/chat.js' %}"></script>
 </body>
