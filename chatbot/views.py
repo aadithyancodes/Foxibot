@@ -1,3 +1,4 @@
+
 import json
 import re
 
@@ -12,24 +13,27 @@ from .models import Lead
 from .prompts import FOXIBOT_SYSTEM_PROMPT
 
 
+# Reuse Gemini client instead of creating one per request
+client = genai.Client(
+    api_key=settings.GEMINI_API_KEY,
+    http_options={"timeout": 20000}
+)
+
+
 def home(request):
     return render(request, "chatbot/home.html")
 
 
 def extract_lead_from_reply(reply_text):
-    """
-    this function checks whether FoxiBot has returned lead details in this format:
-    Example:-
-    ((name: Rahul))
-    ((phone: 9876543210))
-    ((email: rahul@gmail.com))
-
-    If found, we save the lead in database.
-    """
-
-    name_match = re.search(r"\(\(name:\s*(.*?)\)\)", reply_text, re.IGNORECASE)
-    phone_match = re.search(r"\(\(phone:\s*(.*?)\)\)", reply_text, re.IGNORECASE)
-    email_match = re.search(r"\(\(email:\s*(.*?)\)\)", reply_text, re.IGNORECASE)
+    name_match = re.search(
+        r"\(\(name:\s*(.*?)\)\)", reply_text, re.IGNORECASE
+    )
+    phone_match = re.search(
+        r"\(\(phone:\s*(.*?)\)\)", reply_text, re.IGNORECASE
+    )
+    email_match = re.search(
+        r"\(\(email:\s*(.*?)\)\)", reply_text, re.IGNORECASE
+    )
 
     if name_match and phone_match and email_match:
         return {
@@ -46,7 +50,7 @@ def chat_api(request):
     try:
         if not settings.GEMINI_API_KEY:
             return JsonResponse(
-                {"error": "Gemini API key is missing. Please add GEMINI_API_KEY in .env file."},
+                {"error": "Gemini API key is missing."},
                 status=500,
             )
 
@@ -54,20 +58,25 @@ def chat_api(request):
         user_message = data.get("message", "").strip()
 
         if not user_message:
-            return JsonResponse({"error": "Message is required."}, status=400)
+            return JsonResponse(
+                {"error": "Message is required."},
+                status=400,
+            )
 
         chat_history = request.session.get("chat_history", [])
 
         chat_history.append({
             "role": "User",
-            "text": user_message
+            "text": user_message,
         })
 
-        recent_history = chat_history[-10:]
+        # Keep only the latest 6 messages
+        recent_history = chat_history[-6:]
 
-        conversation_text = ""
-        for item in recent_history:
-            conversation_text += f"{item['role']}: {item['text']}\n"
+        conversation_text = "\n".join(
+            f"{item['role']}: {item['text']}"
+            for item in recent_history
+        )
 
         final_prompt = f"""
 {FOXIBOT_SYSTEM_PROMPT}
@@ -78,21 +87,22 @@ Conversation so far:
 Now reply as FoxiBot.
 """
 
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-
         response = client.models.generate_content(
             model=settings.GEMINI_MODEL,
             contents=final_prompt,
         )
 
-        bot_reply = response.text or "Sorry, I could not generate a response."
+        bot_reply = (
+            response.text or
+            "Sorry, I could not generate a response."
+        )
 
         chat_history.append({
             "role": "FoxiBot",
-            "text": bot_reply
+            "text": bot_reply,
         })
 
-        request.session["chat_history"] = chat_history[-20:]
+        request.session["chat_history"] = chat_history[-12:]
 
         lead_data = extract_lead_from_reply(bot_reply)
 
@@ -102,13 +112,13 @@ Now reply as FoxiBot.
                 defaults={
                     "name": lead_data["name"],
                     "phone": lead_data["phone"],
-                }
+                },
             )
 
         return JsonResponse({"reply": bot_reply})
 
-    except Exception as error:
+    except Exception:
         return JsonResponse(
-            {"error": f"Something went wrong: {str(error)}"},
+            {"error": "Something went wrong. Please try again."},
             status=500,
         )
