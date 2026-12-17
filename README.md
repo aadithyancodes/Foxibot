@@ -140,14 +140,6 @@ Open your browser at:
 
 `http://127.0.0.1:8000/`
 
-## 🔮 What's Next?
-
-- [ ] ✨ Rich Markdown response rendering.
-- [ ] 💭 Animated typing indicators.
-- [ ] 🗂️ Chat history management.
-- [ ] 📋 Improved lead management dashboard.
-- [ ] 💡 Suggested questions and prompts.
-
 ## 👨‍💻 Developer
 
 **Aadithyan**
