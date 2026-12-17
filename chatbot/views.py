@@ -1,23 +1,26 @@
 
 import json
 import re
+from functools import lru_cache
 
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from google import genai
+from groq import Groq
 
 from .models import Lead
 from .prompts import FOXIBOT_SYSTEM_PROMPT
 
 
-# Reuse Gemini client instead of creating one per request
-client = genai.Client(
-    api_key=settings.GEMINI_API_KEY,
-    http_options={"timeout": 20000}
-)
+@lru_cache(maxsize=1)
+def get_groq_client():
+    return Groq(
+        api_key=settings.GROQ_API_KEY,
+        timeout=30.0,
+        max_retries=1,
+    )
 
 
 def home(request):
@@ -45,12 +48,19 @@ def extract_lead_from_reply(reply_text):
     return None
 
 
+def send_event(event_type, data):
+    return (
+        f"event: {event_type}\n"
+        f"data: {json.dumps(data)}\n\n"
+    )
+
+
 @require_POST
 def chat_api(request):
     try:
-        if not settings.GEMINI_API_KEY:
+        if not settings.GROQ_API_KEY:
             return JsonResponse(
-                {"error": "Gemini API key is missing."},
+                {"error": "Groq API key is missing."},
                 status=500,
             )
 
@@ -70,52 +80,98 @@ def chat_api(request):
             "text": user_message,
         })
 
-        # Keep only the latest 6 messages
         recent_history = chat_history[-6:]
 
-        conversation_text = "\n".join(
-            f"{item['role']}: {item['text']}"
-            for item in recent_history
-        )
+        messages = [
+            {
+                "role": "system",
+                "content": FOXIBOT_SYSTEM_PROMPT,
+            }
+        ]
 
-        final_prompt = f"""
-{FOXIBOT_SYSTEM_PROMPT}
-
-Conversation so far:
-{conversation_text}
-
-Now reply as FoxiBot.
-"""
-
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=final_prompt,
-        )
-
-        bot_reply = (
-            response.text or
-            "Sorry, I could not generate a response."
-        )
-
-        chat_history.append({
-            "role": "FoxiBot",
-            "text": bot_reply,
-        })
-
-        request.session["chat_history"] = chat_history[-12:]
-
-        lead_data = extract_lead_from_reply(bot_reply)
-
-        if lead_data:
-            Lead.objects.get_or_create(
-                email=lead_data["email"],
-                defaults={
-                    "name": lead_data["name"],
-                    "phone": lead_data["phone"],
-                },
+        for item in recent_history:
+            role = (
+                "assistant"
+                if item["role"] == "FoxiBot"
+                else "user"
             )
 
-        return JsonResponse({"reply": bot_reply})
+            messages.append({
+                "role": role,
+                "content": item["text"],
+            })
+
+        # Save user message before streaming starts.
+        request.session["chat_history"] = chat_history[-12:]
+
+        client = get_groq_client()
+
+        def generate_response():
+            full_reply = ""
+
+            try:
+                stream = client.chat.completions.create(
+                    model=settings.GROQ_MODEL,
+                    messages=messages,
+                    temperature=0.5,
+                    max_completion_tokens=512,
+                    stream=True,
+                )
+
+                for chunk in stream:
+                    if not chunk.choices:
+                        continue
+
+                    text = chunk.choices[0].delta.content
+
+                    if text:
+                        full_reply += text
+                        yield send_event(
+                            "message",
+                            {"text": text},
+                        )
+
+                chat_history.append({
+                    "role": "FoxiBot",
+                    "text": full_reply,
+                })
+
+                request.session["chat_history"] = chat_history[-12:]
+                request.session.save()
+
+                lead_data = extract_lead_from_reply(full_reply)
+
+                if lead_data:
+                    Lead.objects.get_or_create(
+                        email=lead_data["email"],
+                        defaults={
+                            "name": lead_data["name"],
+                            "phone": lead_data["phone"],
+                        },
+                    )
+
+                yield send_event("done", {"success": True})
+
+            except Exception:
+                yield send_event(
+                    "error",
+                    {
+                        "message": (
+                            "FoxiBot encountered an error. "
+                            "Please try again."
+                        )
+                    },
+                )
+
+        response = StreamingHttpResponse(
+            generate_response(),
+            content_type="text/event-stream",
+        )
+
+        response["Cache-Control"] = "no-cache, no-transform"
+        response["X-Accel-Buffering"] = "no"
+
+        return response
 
     except Exception:
         return JsonResponse(
