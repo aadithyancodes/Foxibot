@@ -155,16 +155,15 @@ def chat_api(request):
 
                 yield send_event("done", {"success": True})
 
-            except Exception:
-                yield send_event(
-                    "error",
-                    {
-                        "message": (
-                            "FoxiBot encountered an error. "
-                            "Please try again."
-                        )
-                    },
-                )
+            except Exception as error:
+    logger.exception("FoxiBot streaming error")
+
+    yield send_event(
+        "error",
+        {
+            "message": "FoxiBot encountered an error. Please try again."
+        },
+    )
 
         response = StreamingHttpResponse(
             generate_response(),
