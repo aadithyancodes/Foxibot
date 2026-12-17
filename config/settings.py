@@ -111,12 +111,10 @@ STORAGES = {
     },
 }
 
-# Gemini
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL",
-    "gemini-3-flash-preview"
-)
+# Groq
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+
 
 # Session security
 SESSION_COOKIE_SECURE = not DEBUG
