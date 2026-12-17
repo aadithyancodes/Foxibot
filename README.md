@@ -6,7 +6,9 @@
 Built during my internship at **Foximize Technologies**.
 
 <p align="center">
+  <a href="https://foxibot.vercel.app" target="_blank">
   <img src="screenshots/foxibot-preview.png" alt="FoxiBot Preview" width="100%">
+</a>
 </p>
 
 <p align="center">
