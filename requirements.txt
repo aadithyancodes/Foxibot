@@ -1,5 +1,5 @@
 Django
-google-genai
+groq
 python-dotenv
 gunicorn
 whitenoise
